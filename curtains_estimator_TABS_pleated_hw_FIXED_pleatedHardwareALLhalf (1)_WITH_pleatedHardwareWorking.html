@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Curtains Estimator — Tabs (Pleated rules, fixed)</title>
+<style>
+:root{--bg:#eafbea;--card:#fff;--ink:#0f172a;--muted:#475569;--line:#dbe3dd;--brand:#16a34a;--brand-weak:#c7f3d6;--chip:#065f46;--focus:#93c5fd}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1200px;margin:28px auto 60px;padding:0 16px}
+.header{display:flex;gap:12px;align-items:baseline;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}
+.h1{font-size:28px;font-weight:800;color:var(--brand)}
+.sub{color:var(--muted)}
+.tabs{display:flex;gap:10px;margin:18px 0 16px;flex-wrap:wrap}
+.tab{display:inline-flex;gap:8px;padding:10px 14px;border-radius:999px;border:1px solid var(--brand);background:#fff;color:var(--brand);font-weight:700;cursor:pointer}
+.tab.active{background:var(--brand);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(2,6,4,.06)}
+.card h3{margin:0 0 10px;font-size:16px}
+label{display:block;font-size:12px;color:var(--muted);margin:6px 0 6px}
+input,select{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid var(--focus);outline-offset:1px}
+.chip{display:inline-flex;gap:6px;padding:6px 10px;border-radius:999px;background:var(--brand-weak);color:var(--chip);font-weight:700}
+.sep{height:1px;background:var(--line);margin:10px 0}
+.table{width:100%;border-collapse:collapse}
+.table th,.table td{padding:10px;border-bottom:1px solid var(--line);text-align:left}
+.table th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;background:#f6fff6}
+.num{text-align:right}
+.sticky{position:sticky;top:12px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.hide{display:none}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div><div class="h1">Curtains Estimator</div><div class="sub">S‑Fold/Ring & Pleated tabs • Labor uses base panels</div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <span class="chip" id="chipBand">Band: 0–104″</span>
+        <span class="chip" id="chipLabor">Labor ×1</span>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" id="tabSR" data-mode="sr">Curtains – S‑Fold or Ring</button>
+      <button class="tab" id="tabPL" data-mode="pl">Curtains – Pleated</button>
+    </div>
+
+    <div class="grid">
+      <div class="card" style="grid-column: span 5;">
+        <h3>Measurements & Finish</h3>
+        <label>Width<input id="widthVal" type="number" step="0.01" value="110"></label>
+        <label>Width Unit
+          <select id="widthUnit"><option value="in" selected>in</option><option value="ft">ft</option><option value="cm">cm</option><option value="m">m</option></select>
+        </label>
+        <label>Height<input id="heightVal" type="number" step="0.01" value="104"></label>
+        <label>Height Unit
+          <select id="heightUnit"><option value="in" selected>in</option><option value="ft">ft</option><option value="cm">cm</option><option value="m">m</option></select>
+        </label>
+        <div class="sep"></div>
+        <div id="finishTypeWrap">
+          <label>Finish Type
+            <select id="finishType">
+              <option value="S-Fold" selected>S‑Fold</option>
+              <option value="Ring">Ring Type</option>
+            </select>
+          </label>
+        </div>
+        <p id="rangeNote" class="chip" style="background:#fff;border:1px solid var(--line);color:var(--muted)">Auto: 0–104″</p>
+      </div>
+
+      <div class="card" style="grid-column: span 7;">
+        <h3>Fabric Codes & Prices (₱/yard)</h3>
+        <div class="grid" style="grid-template-columns: repeat(12,1fr); gap:12px;">
+          <div style="grid-column: span 6;">
+            <label>Inner / Sheer Code<select id="codeInner"></select></label>
+          </div>
+          <div style="grid-column: span 6;">
+            <label>Price (auto)<input id="priceInner" type="number" step="0.01" value="0"></label>
+          </div>
+          <div style="grid-column: span 6;">
+            <label>Outer Code<select id="codeOuter"></select></label>
+          </div>
+          <div style="grid-column: span 6;">
+            <label>Price (auto)<input id="priceOuter" type="number" step="0.01" value="0"></label>
+          </div>
+        </div>
+        <div class="btn-row"><button class="btn" id="btnReset">Reset</button><button class="btn primary" id="btnRecalc">Recalculate</button></div>
+      </div>
+
+      <div class="card sticky" style="grid-column: span 12;">
+        <h3>Breakdown (Fabric + Labor + Hardware)</h3>
+        <table class="table">
+          <thead><tr>
+            <th>Layer</th><th class="num">Base Panels</th><th class="num">Cuts (Panels)</th><th class="num">Yards</th><th class="num">₱/Yard</th><th class="num">Fabric</th><th class="num">Labor</th><th class="num">Subtotal</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>Inner / Sheer</td><td class="num" id="rowSheerBasePanels">–</td><td class="num" id="rowSheerPanels">–</td><td class="num" id="rowSheerYards">–</td><td class="num" id="rowSheerPrice">–</td><td class="num" id="rowSheerFab">–</td><td class="num" id="rowSheerLaborCost">–</td><td class="num" id="rowSheerSub">–</td></tr>
+            <tr><td>Outer</td><td class="num" id="rowOuterBasePanels">–</td><td class="num" id="rowOuterPanels">–</td><td class="num" id="rowOuterYards">–</td><td class="num" id="rowOuterPrice">–</td><td class="num" id="rowOuterFab">–</td><td class="num" id="rowOuterLaborCost">–</td><td class="num" id="rowOuterSub">–</td></tr>
+          </tbody>
+          <tfoot><tr>
+            <td><b>Total</b></td><td class="num" id="ftBasePanels">–</td><td class="num" id="ftPanels">–</td><td class="num" id="ftYards">–</td><td></td><td class="num" id="ftFab">–</td><td class="num" id="ftLabor">–</td><td class="num" id="ftGrand">–</td>
+          </tr></tfoot>
+        </table>
+        <div class="sub">Labor uses Base Panels • Multipliers by height • Pleated uses width/15 and +15″ for long-height yards.</div>
+      </div>
+
+      <div class="card hide" id="cardHardwareSF" style="grid-column: span 12;">
+        <h3>S‑Fold Hardware & Install</h3>
+        <div id="sfNote" class="sub" style="margin:-6px 0 8px 0;"></div>
+        <table class="table">
+          <thead><tr><th>Item</th><th class="num">Inner</th><th class="num">Outer</th></tr></thead>
+          <tbody>
+            <tr><td>Hook & Tape</td><td class="num" id="hwInnerTape">–</td><td class="num" id="hwOuterTape">–</td></tr>
+            <tr><td>Runners</td><td class="num" id="hwInnerRunners">–</td><td class="num" id="hwOuterRunners">–</td></tr>
+            <tr><td>Clip</td><td class="num" id="hwInnerClip">–</td><td class="num" id="hwOuterClip">–</td></tr>
+            <tr><td>End Cap</td><td class="num" id="hwInnerCap">–</td><td class="num" id="hwOuterCap">–</td></tr>
+            <tr><td>Track</td><td class="num" id="hwInnerTrack">–</td><td class="num" id="hwOuterTrack">–</td></tr>
+            <tr><td>Bracket</td><td class="num" id="hwInnerBracket">–</td><td class="num" id="hwOuterBracket">–</td></tr>
+            <tr><td>Hanger</td><td class="num" id="hwInnerHanger">–</td><td class="num" id="hwOuterHanger">–</td></tr>
+            <tr><td>Installation</td><td class="num" id="hwInnerInstall">–</td><td class="num" id="hwOuterInstall">–</td></tr>
+            <tr><td><b>Subtotal</b></td><td class="num" id="hwInnerSub">–</td><td class="num" id="hwOuterSub">–</td></tr>
+          </tbody>
+          <tfoot><tr><td><b>Total S‑Fold Hardware</b></td><td class="num" colspan="2" id="hwTotal">–</td></tr></tfoot>
+        </table>
+      </div>
+
+      <div class="card hide" id="cardHardwarePL" style="grid-column: span 12;">
+        <h3>Pleated Hardware & Install</h3>
+        <div class="sub" style="margin:-6px 0 8px 0;">Pricing based on S-Fold accessories, divided by 2 for all items.</div>
+        <table class="table">
+          <thead><tr><th>Item</th><th class="num">Inner</th><th class="num">Outer</th></tr></thead>
+          <tbody>
+            <tr><td>Hook &amp; Tape</td><td class="num" id="plInnerTape">–</td><td class="num" id="plOuterTape">–</td></tr>
+            <tr><td>Runners</td><td class="num" id="plInnerRunners">–</td><td class="num" id="plOuterRunners">–</td></tr>
+            <tr><td>Clip</td><td class="num" id="plInnerClip">–</td><td class="num" id="plOuterClip">–</td></tr>
+            <tr><td>End Cap</td><td class="num" id="plInnerCap">–</td><td class="num" id="plOuterCap">–</td></tr>
+            <tr><td>Track</td><td class="num" id="plInnerTrack">–</td><td class="num" id="plOuterTrack">–</td></tr>
+            <tr><td>Bracket</td><td class="num" id="plInnerBracket">–</td><td class="num" id="plOuterBracket">–</td></tr>
+            <tr><td>Hanger</td><td class="num" id="plInnerHanger">–</td><td class="num" id="plOuterHanger">–</td></tr>
+            <tr><td>Installation</td><td class="num" id="plInnerInstall">–</td><td class="num" id="plOuterInstall">–</td></tr>
+            <tr><td><b>Subtotal</b></td><td class="num" id="plInnerSub">–</td><td class="num" id="plOuterSub">–</td></tr>
+          </tbody>
+          <tfoot><tr><td><b>Total Pleated Hardware</b></td><td class="num" colspan="2" id="plHwTotal">–</td></tr></tfoot>
+        </table>
+      </div>
+
+      <div class="card hide" id="cardHardwareRG" style="grid-column: span 12;">
+        <h3>Ring Type Hardware & Install</h3>
+        <table class="table">
+          <thead><tr><th>Item</th><th class="num">Inner</th><th class="num">Outer</th></tr></thead>
+          <tbody>
+            <tr><td>Grommet</td><td class="num" id="rgInnerGrommet">–</td><td class="num" id="rgOuterGrommet">–</td></tr>
+            <tr><td>Bracket</td><td class="num" id="rgInnerBracket">–</td><td class="num" id="rgOuterBracket">–</td></tr>
+            <tr><td>Hanger</td><td class="num" id="rgInnerHanger">–</td><td class="num" id="rgOuterHanger">–</td></tr>
+            <tr><td>End Pole</td><td class="num" id="rgInnerEndPole">–</td><td class="num" id="rgOuterEndPole">–</td></tr>
+            <tr><td>Rod</td><td class="num" id="rgInnerRod">–</td><td class="num" id="rgOuterRod">–</td></tr>
+            <tr><td>Installation</td><td class="num" id="rgInnerInstall">–</td><td class="num" id="rgOuterInstall">–</td></tr>
+            <tr><td><b>Subtotal</b></td><td class="num" id="rgInnerSub">–</td><td class="num" id="rgOuterSub">–</td></tr>
+          </tbody>
+          <tfoot><tr><td><b>Total Ring Hardware</b></td><td class="num" colspan="2" id="rgTotal">–</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+const OUTER = [{"series": "Night time - 110\"", "code": "Gravel", "label": "Night time - 110\" — Gravel", "price": 1320}, {"series": "Night time - 110\"", "code": "Fog", "label": "Night time - 110\" — Fog", "price": 1320}, {"series": "Night time - 110\"", "code": "Cement", "label": "Night time - 110\" — Cement", "price": 1320}, {"series": "Night time - 110\"", "code": "Blue Jay", "label": "Night time - 110\" — Blue Jay", "price": 1320}, {"series": "Night time - 110\"", "code": "Drizzle", "label": "Night time - 110\" — Drizzle", "price": 1320}, {"series": "Night time - 110\"", "code": "Funghi", "label": "Night time - 110\" — Funghi", "price": 1320}, {"series": "Night time - 110\"", "code": "Taupe", "label": "Night time - 110\" — Taupe", "price": 1320}, {"series": "Night time - 110\"", "code": "Khaki", "label": "Night time - 110\" — Khaki", "price": 1320}, {"series": "Night time - 110\"", "code": "Steel", "label": "Night time - 110\" — Steel", "price": 1320}, {"series": "Night time - 110\"", "code": "Denim", "label": "Night time - 110\" — Denim", "price": 1320}, {"series": "Night Out - 110\"", "code": "Limestone", "label": "Night Out - 110\" — Limestone", "price": 1320}, {"series": "Night Out - 110\"", "code": "Fossil", "label": "Night Out - 110\" — Fossil", "price": 1320}, {"series": "Night Out - 110\"", "code": "Havana", "label": "Night Out - 110\" — Havana", "price": 1320}, {"series": "Night Out - 110\"", "code": "Ash", "label": "Night Out - 110\" — Ash", "price": 1320}, {"series": "Night Out - 110\"", "code": "Feather", "label": "Night Out - 110\" — Feather", "price": 1320}, {"series": "Night Out - 110\"", "code": "Smoke", "label": "Night Out - 110\" — Smoke", "price": 1320}, {"series": "Night Out - 110\"", "code": "Horizon", "label": "Night Out - 110\" — Horizon", "price": 1320}, {"series": "Night Out - 110\"", "code": "Shadow", "label": "Night Out - 110\" — Shadow", "price": 1320}, {"series": "Night Out - 110\"", "code": "Bison", "label": "Night Out - 110\" — Bison", "price": 1320}, {"series": "Night Out - 110\"", "code": "Silver", "label": "Night Out - 110\" — Silver", "price": 1320}, {"series": "Night Out - 110\"", "code": "Truffle", "label": "Night Out - 110\" — Truffle", "price": 1320}, {"series": "Night Out - 110\"", "code": "Vulcan", "label": "Night Out - 110\" — Vulcan", "price": 1320}, {"series": "YF16 - 110\"", "code": "YF1601", "label": "YF16 - 110\" — YF1601", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF1604", "label": "YF16 - 110\" — YF1604", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF1605", "label": "YF16 - 110\" — YF1605", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF1606", "label": "YF16 - 110\" — YF1606", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF1607", "label": "YF16 - 110\" — YF1607", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16011", "label": "YF16 - 110\" — YF16011", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16014", "label": "YF16 - 110\" — YF16014", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16016", "label": "YF16 - 110\" — YF16016", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16017", "label": "YF16 - 110\" — YF16017", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16018", "label": "YF16 - 110\" — YF16018", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16019", "label": "YF16 - 110\" — YF16019", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16020", "label": "YF16 - 110\" — YF16020", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16021", "label": "YF16 - 110\" — YF16021", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16022", "label": "YF16 - 110\" — YF16022", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16023", "label": "YF16 - 110\" — YF16023", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16030", "label": "YF16 - 110\" — YF16030", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16031", "label": "YF16 - 110\" — YF16031", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16032", "label": "YF16 - 110\" — YF16032", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16034", "label": "YF16 - 110\" — YF16034", "price": 1170}, {"series": "YF16 - 110\"", "code": "YF16036", "label": "YF16 - 110\" — YF16036", "price": 1170}, {"series": "Burlap - 110\"", "code": "Albin", "label": "Burlap - 110\" — Albin", "price": 1320}, {"series": "Burlap - 110\"", "code": "Anthracite", "label": "Burlap - 110\" — Anthracite", "price": 1320}, {"series": "Burlap - 110\"", "code": "Linen", "label": "Burlap - 110\" — Linen", "price": 1320}, {"series": "Burlap - 110\"", "code": "Cream", "label": "Burlap - 110\" — Cream", "price": 1320}, {"series": "Burlap - 110\"", "code": "Antique", "label": "Burlap - 110\" — Antique", "price": 1320}, {"series": "Burlap - 110\"", "code": "Flax", "label": "Burlap - 110\" — Flax", "price": 1320}, {"series": "Burlap - 110\"", "code": "Metallic", "label": "Burlap - 110\" — Metallic", "price": 1320}, {"series": "Burlap - 110\"", "code": "Fawn", "label": "Burlap - 110\" — Fawn", "price": 1320}, {"series": "Burlap - 110\"", "code": "Steel Grey", "label": "Burlap - 110\" — Steel Grey", "price": 1320}, {"series": "Burlap - 110\"", "code": "Pinecone", "label": "Burlap - 110\" — Pinecone", "price": 1320}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-1", "label": "SL812 - 110\" or 1812 Series — 1812-1", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-2", "label": "SL812 - 110\" or 1812 Series — 1812-2", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-3", "label": "SL812 - 110\" or 1812 Series — 1812-3", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-4", "label": "SL812 - 110\" or 1812 Series — 1812-4", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-6", "label": "SL812 - 110\" or 1812 Series — 1812-6", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-7", "label": "SL812 - 110\" or 1812 Series — 1812-7", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-8", "label": "SL812 - 110\" or 1812 Series — 1812-8", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-9", "label": "SL812 - 110\" or 1812 Series — 1812-9", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-10", "label": "SL812 - 110\" or 1812 Series — 1812-10", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-11", "label": "SL812 - 110\" or 1812 Series — 1812-11", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-12", "label": "SL812 - 110\" or 1812 Series — 1812-12", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-13", "label": "SL812 - 110\" or 1812 Series — 1812-13", "price": 1220}, {"series": "SL812 - 110\" or 1812 Series", "code": "1812-14", "label": "SL812 - 110\" or 1812 Series — 1812-14", "price": 1220}, {"series": "Euphoria - 110\"", "code": "Bone", "label": "Euphoria - 110\" — Bone", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Antique", "label": "Euphoria - 110\" — Antique", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Gravel", "label": "Euphoria - 110\" — Gravel", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Dove", "label": "Euphoria - 110\" — Dove", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Peyote", "label": "Euphoria - 110\" — Peyote", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Fog", "label": "Euphoria - 110\" — Fog", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Nardogrey", "label": "Euphoria - 110\" — Nardogrey", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Cobblestone", "label": "Euphoria - 110\" — Cobblestone", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Shark", "label": "Euphoria - 110\" — Shark", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Lotus", "label": "Euphoria - 110\" — Lotus", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Periwinkle", "label": "Euphoria - 110\" — Periwinkle", "price": 1070}, {"series": "Euphoria - 110\"", "code": "Crockery", "label": "Euphoria - 110\" — Crockery", "price": 1070}, {"series": "RY Dimout curtains series", "code": "RY Dimout curtains series", "label": "RY Dimout curtains series — RY Dimout curtains series", "price": 600}, {"series": "Fabric Registry - Outer", "code": "Victoria VT300", "label": "Fabric Registry - Outer — Victoria VT300", "price": 380}, {"series": "Fabric Registry - Outer", "code": "Aphrodite AP100", "label": "Fabric Registry - Outer — Aphrodite AP100", "price": 416}, {"series": "Fabric Registry - Outer", "code": "Athena AT200", "label": "Fabric Registry - Outer — Athena AT200", "price": 428}, {"series": "Fabric Registry - Outer", "code": "Oxford OX1300", "label": "Fabric Registry - Outer — Oxford OX1300", "price": 524}, {"series": "Fabric Registry - Outer", "code": "Morris MR1200", "label": "Fabric Registry - Outer — Morris MR1200", "price": 548}, {"series": "Fabric Registry - Outer", "code": "Cassanova CS900", "label": "Fabric Registry - Outer — Cassanova CS900", "price": 572}, {"series": "Fabric Registry - Outer", "code": "Velour VL800", "label": "Fabric Registry - Outer — Velour VL800", "price": 632}, {"series": "Fabric Registry - Outer", "code": "Yara YR2300", "label": "Fabric Registry - Outer — Yara YR2300", "price": 644}, {"series": "Fabric Registry - Outer", "code": "Thalia TH2100", "label": "Fabric Registry - Outer — Thalia TH2100", "price": 620}, {"series": "Fabric Registry - Outer", "code": "Luna LN600", "label": "Fabric Registry - Outer — Luna LN600", "price": 692}, {"series": "Fabric Registry - Outer", "code": "Easter ES2200", "label": "Fabric Registry - Outer — Easter ES2200", "price": 692}, {"series": "Fabric Registry - Outer", "code": "Calypso CL500", "label": "Fabric Registry - Outer — Calypso CL500", "price": 644}, {"series": "Fabric Registry - Outer", "code": "Venus VN1800", "label": "Fabric Registry - Outer — Venus VN1800", "price": 716}, {"series": "Fabric Registry - Outer", "code": "Havana HV1100", "label": "Fabric Registry - Outer — Havana HV1100", "price": 1028}, {"series": "Fabric Registry - Outer", "code": "Diana DN2600", "label": "Fabric Registry - Outer — Diana DN2600", "price": 1136}, {"series": "Fabric Registry - Outer", "code": "Neptune NP2400", "label": "Fabric Registry - Outer — Neptune NP2400", "price": 1412}, {"series": "Fabric Registry - Outer", "code": "Freya (Blackout) FY2800", "label": "Fabric Registry - Outer — Freya (Blackout) FY2800", "price": 632}, {"series": "Fabric Registry - Outer", "code": "Vesper (Blackout) VP1600", "label": "Fabric Registry - Outer — Vesper (Blackout) VP1600", "price": 800}, {"series": "Fabric Registry - Outer", "code": "Hera (Blackout) HR1700", "label": "Fabric Registry - Outer — Hera (Blackout) HR1700", "price": 956}, {"series": "Fabric Registry - Outer", "code": "Arya (Blackout) AR2700", "label": "Fabric Registry - Outer — Arya (Blackout) AR2700", "price": 1100}, {"series": "Fabric Registry - Outer", "code": "Gotham (Blackout) GT1500", "label": "Fabric Registry - Outer — Gotham (Blackout) GT1500", "price": 1220}, {"series": "Fabric Registry - Outer", "code": "Tiffany (Blackout) TF2500", "label": "Fabric Registry - Outer — Tiffany (Blackout) TF2500", "price": 1220}, {"series": "Fabric Registry - Outer", "code": "Raffia (Blackout) RF2000", "label": "Fabric Registry - Outer — Raffia (Blackout) RF2000", "price": 1220}, {"series": "Fabric Registry - Outer", "code": "Persia (Blackout) PS1900", "label": "Fabric Registry - Outer — Persia (Blackout) PS1900", "price": 1220}, {"series": "Fabric Collection No. 4 - Outer", "code": "Rome Semi Blockout", "label": "Fabric Collection No. 4 - Outer — Rome Semi Blockout", "price": 480}, {"series": "Fabric Collection No. 3 - Outer", "code": "Seattle Semi Blockout", "label": "Fabric Collection No. 3 - Outer — Seattle Semi Blockout", "price": 680}, {"series": "Fabric Collection No. 4 - Outer", "code": "Austin Semi Blockout", "label": "Fabric Collection No. 4 - Outer — Austin Semi Blockout", "price": 680}, {"series": "Fabric Collection No. 3 - Outer", "code": "New York  Semi Blockout", "label": "Fabric Collection No. 3 - Outer — New York  Semi Blockout", "price": 680}, {"series": "Fabric Collection No. 4 - Outer", "code": "Chicago Semi Blockout", "label": "Fabric Collection No. 4 - Outer — Chicago Semi Blockout", "price": 680}, {"series": "Fabric Collection No. 4 - Outer", "code": "Florence Blockout", "label": "Fabric Collection No. 4 - Outer — Florence Blockout", "price": 1020}, {"series": "Fabric Collection No. 4 - Outer", "code": "Milan Blockout", "label": "Fabric Collection No. 4 - Outer — Milan Blockout", "price": 920}, {"series": "Fabric Collection No. 4 - Sheer", "code": "Venice Blockout", "label": "Fabric Collection No. 4 - Sheer — Venice Blockout", "price": 1020}];
+const SHEER = [{"series": "Fabric Registry - Sheer", "code": "Voile (Sheer) SR400", "label": "Fabric Registry - Sheer — Voile (Sheer) SR400", "price": 176}, {"series": "Fabric Registry - Sheer", "code": "Zebra (Sheer) SR428", "label": "Fabric Registry - Sheer — Zebra (Sheer) SR428", "price": 212}, {"series": "Fabric Registry - Sheer", "code": "Strips White (Sheer) SR425", "label": "Fabric Registry - Sheer — Strips White (Sheer) SR425", "price": 212}, {"series": "Fabric Registry - Sheer", "code": "Canvass (Sheer) SR424", "label": "Fabric Registry - Sheer — Canvass (Sheer) SR424", "price": 224}, {"series": "Fabric Registry - Sheer", "code": "Maze SR491", "label": "Fabric Registry - Sheer — Maze SR491", "price": 308}, {"series": "Fabric Registry - Sheer", "code": "Line SR493", "label": "Fabric Registry - Sheer — Line SR493", "price": 320}, {"series": "Fabric Registry - Sheer", "code": "Tetris SR410", "label": "Fabric Registry - Sheer — Tetris SR410", "price": 296}, {"series": "Fabric Registry - Sheer", "code": "Summer SR500", "label": "Fabric Registry - Sheer — Summer SR500", "price": 356}, {"series": "Fabric Registry - Sheer", "code": "Twine SR427", "label": "Fabric Registry - Sheer — Twine SR427", "price": 332}, {"series": "Fabric Registry - Sheer", "code": "Square SR431", "label": "Fabric Registry - Sheer — Square SR431", "price": 428}, {"series": "Fabric Registry - Sheer", "code": "Lily SR499", "label": "Fabric Registry - Sheer — Lily SR499", "price": 428}, {"series": "Fabric Registry - Sheer", "code": "Fresco SR433", "label": "Fabric Registry - Sheer — Fresco SR433", "price": 476}, {"series": "Fabric Collection No. 4 - Sheer", "code": "2028-38 Sheer", "label": "Fabric Collection No. 4 - Sheer — 2028-38 Sheer", "price": 260}, {"series": "Fabric Collection No. 4 - Sheer", "code": "2028-39 Sheer", "label": "Fabric Collection No. 4 - Sheer — 2028-39 Sheer", "price": 260}, {"series": "Fabric Collection No. 4 - Sheer", "code": "2028-37 Sheer", "label": "Fabric Collection No. 4 - Sheer — 2028-37 Sheer", "price": 236}, {"series": "Fabric Collection No. 4 - Sheer", "code": "2028-115 Sheer", "label": "Fabric Collection No. 4 - Sheer — 2028-115 Sheer", "price": 308}, {"series": "Fabric Collection No. 4 - Sheer", "code": "2028-62 Sheer", "label": "Fabric Collection No. 4 - Sheer — 2028-62 Sheer", "price": 284}, {"series": "Fabric Collection No. 4 - Sheer", "code": "2028-33 Sheer", "label": "Fabric Collection No. 4 - Sheer — 2028-33 Sheer", "price": 260}, {"series": "Fabric Life - Sheer", "code": "J-01", "label": "Fabric Life - Sheer — J-01", "price": 390}, {"series": "Fabric Life - Sheer", "code": "J-02", "label": "Fabric Life - Sheer — J-02", "price": 390}, {"series": "Fabric Life - Sheer", "code": "J-06", "label": "Fabric Life - Sheer — J-06", "price": 390}, {"series": "Fabric Life - Sheer", "code": "J-09", "label": "Fabric Life - Sheer — J-09", "price": 390}, {"series": "Fabric Life - Sheer", "code": "J-10", "label": "Fabric Life - Sheer — J-10", "price": 390}, {"series": "Fabric Life - Sheer", "code": "J-11", "label": "Fabric Life - Sheer — J-11", "price": 390}, {"series": "Fabric Life - Sheer", "code": "J-12", "label": "Fabric Life - Sheer — J-12", "price": 390}, {"series": "Fabric Life - Sheer", "code": "J-13", "label": "Fabric Life - Sheer — J-13", "price": 390}, {"series": "Fabric Life - Sheer", "code": "J-16", "label": "Fabric Life - Sheer — J-16", "price": 340}, {"series": "Fabric Life - Sheer", "code": "J-19", "label": "Fabric Life - Sheer — J-19", "price": 320}, {"series": "Fabric Life - Sheer", "code": "J-24", "label": "Fabric Life - Sheer — J-24", "price": 340}, {"series": "Fabric Life - Sheer", "code": "J-26", "label": "Fabric Life - Sheer — J-26", "price": 320}, {"series": "Fabric Life - Sheer", "code": "J-27", "label": "Fabric Life - Sheer — J-27", "price": 320}, {"series": "Fabric Life - Sheer", "code": "J-28", "label": "Fabric Life - Sheer — J-28", "price": 340}, {"series": "Fabric Life - Sheer", "code": "J-31", "label": "Fabric Life - Sheer — J-31", "price": 320}, {"series": "Fabric Life - Sheer", "code": "J-38", "label": "Fabric Life - Sheer — J-38", "price": 340}, {"series": "Fabric Life - Sheer", "code": "J-53", "label": "Fabric Life - Sheer — J-53", "price": 300}, {"series": "Fabric Life - Sheer", "code": "J-54", "label": "Fabric Life - Sheer — J-54", "price": 340}, {"series": "Fabric Life - Sheer", "code": "J-57", "label": "Fabric Life - Sheer — J-57", "price": 340}, {"series": "Fabric Life - Sheer", "code": "J-61", "label": "Fabric Life - Sheer — J-61", "price": 360}, {"series": "Fabric Life - Sheer", "code": "J-65", "label": "Fabric Life - Sheer — J-65", "price": 360}, {"series": "Fabric Life - Sheer", "code": "J-67", "label": "Fabric Life - Sheer — J-67", "price": 360}, {"series": "Fabric Life - Sheer", "code": "J-68", "label": "Fabric Life - Sheer — J-68", "price": 360}, {"series": "Fabric Life - Sheer", "code": "J-73", "label": "Fabric Life - Sheer — J-73", "price": 320}, {"series": "Fabric Life - Sheer", "code": "T-1", "label": "Fabric Life - Sheer — T-1", "price": 200}, {"series": "Fabric Life - Sheer", "code": "T-2", "label": "Fabric Life - Sheer — T-2", "price": 200}, {"series": "Fabric Life - Sheer", "code": "T-3", "label": "Fabric Life - Sheer — T-3", "price": 200}, {"series": "Fabric Life - Sheer", "code": "T-13", "label": "Fabric Life - Sheer — T-13", "price": 310}, {"series": "Fabric Life - Sheer", "code": "T-24", "label": "Fabric Life - Sheer — T-24", "price": 320}, {"series": "Fabric Life - Sheer", "code": "GS280-15", "label": "Fabric Life - Sheer — GS280-15", "price": 280}, {"series": "Fabric Life - Sheer", "code": "PV-1", "label": "Fabric Life - Sheer — PV-1", "price": 160}, {"series": "Fabric Life - Sheer", "code": "PV-2", "label": "Fabric Life - Sheer — PV-2", "price": 160}, {"series": "Fabric Life - Sheer", "code": "PV-3", "label": "Fabric Life - Sheer — PV-3", "price": 160}];
+
+const $ = (i)=>document.getElementById(i);
+const peso=n=>'₱'+new Intl.NumberFormat('en-PH').format(Math.round(n||0));
+const peso0=n=>n>0?peso(n):'₱0';
+const priceFmt=n=>'₱'+new Intl.NumberFormat('en-PH').format((+n)||0);
+let finishMode='sr';
+
+function fill(sel,list){ sel.innerHTML=''; const b=document.createElement('option'); b.value=''; b.textContent='— Select Code —'; sel.appendChild(b); list.forEach(it=>{ const o=document.createElement('option'); o.value=it.code; o.textContent=it.label+' — ₱'+it.price; o.dataset.price=it.price; sel.appendChild(o); }); }
+function toIn(v,u){ v=parseFloat(v); if(!isFinite(v)||v<=0) return NaN; return u==='in'?v:(u==='ft'?v*12:(u==='m'?v*39.37007874:v/2.54)); }
+
+function setMode(mode){
+  finishMode=mode;
+  document.getElementById('tabSR').classList.toggle('active', mode==='sr');
+  document.getElementById('tabPL').classList.toggle('active', mode==='pl');
+  const wrap = document.getElementById('finishTypeWrap');
+  if(wrap){ wrap.classList.toggle('hide', mode==='pl'); }
+  const cardSF=document.getElementById('cardHardwareSF');
+  const cardRG=document.getElementById('cardHardwareRG');
+  const cardPL=document.getElementById('cardHardwarePL');
+  if(mode==='pl'){
+    if(cardSF) cardSF.classList.add('hide');
+    if(cardRG) cardRG.classList.add('hide');
+    if(cardPL) cardPL.classList.remove('hide');
+  }
+  calc();
+}
+
+['tabSR','tabPL'].forEach(id=>{ const b=$(id); if(b) b.addEventListener('click',()=>setMode(b.dataset.mode)); });
+['widthVal','widthUnit','heightVal','heightUnit','finishType','priceInner','priceOuter'].forEach(id=>{ const el=$(id); if(!el) return; el.addEventListener('input',calc); el.addEventListener('change',calc); });
+['codeInner','codeOuter'].forEach(id=>{ const el=$(id); if(!el) return; el.addEventListener('change',()=>{ const priceId = (id==='codeInner')?'priceInner':'priceOuter'; $(priceId).value = el.value?(el.selectedOptions[0].dataset.price||0):0; calc(); }); });
+
+function updateChips(h, laborMult){ $('chipBand').textContent = 'Band: ' + (h<=104?'0–104″':'Above 104″'); $('chipLabor').textContent = 'Labor ×' + laborMult; }
+
+function sAdd(p,en){ if(!en) return {t:0,r:0,c:0,e:0,tr:0,b:0,h:0,i:0,s:0}; const t=p*11*3.5*2, r=p*11*5*2, c=200, e=200, tr=1400, b=p*360, h=350, i=750; const s=t+r+c+e+tr+b+h+i; return {t,r,c,e,tr,b,h,i,s}; }
+function rAdd(p,en,width){ if(!en) return {g:0,b:0,h:0,e:0,rod:0,i:0,s:0}; const g=p*11*4, b=300, h=350, e=400, rod=width*3, i=750; const s=g+b+h+e+rod+i; return {g,b,h,e,rod,i,s}; }
+
+function sAddPleatedAdjusted(obj){
+  const adj = {...obj};
+  adj.c = obj.c * 0.5;   // Clip ÷ 2
+  adj.e = obj.e * 0.5;   // End Cap ÷ 2
+  adj.tr = obj.tr * 0.5; // Track ÷ 2
+  adj.s = adj.t + adj.r + adj.c + adj.e + adj.tr + adj.b + adj.h + adj.i;
+  return adj;
+}
+function sAddPleatedAllHalf(obj){
+  // Halve all S-Fold accessory components for Pleated table
+  const adj = {...obj};
+  adj.t = obj.t * 0.5;   // Hook & Tape
+  adj.r = obj.r * 0.5;   // Runners
+  adj.c = obj.c * 0.5;   // Clip
+  adj.e = obj.e * 0.5;   // End Cap
+  adj.tr = obj.tr * 0.5; // Track
+  adj.b = obj.b * 0.5;   // Bracket
+  adj.h = obj.h * 0.5;   // Hanger
+  adj.i = obj.i * 0.5;   // Installation
+  adj.s = adj.t + adj.r + adj.c + adj.e + adj.tr + adj.b + adj.h + adj.i;
+  return adj;
+}
+function calc(){
+  const finishSel=$('finishType').value;
+  const w=toIn($('widthVal').value,$('widthUnit').value), h=toIn($('heightVal').value,$('heightUnit').value);
+  const pIn=+$('priceInner').value||0, pOut=+$('priceOuter').value||0;
+  const reset=()=>{{['rowSheerBasePanels','rowSheerPanels','rowSheerYards','rowSheerPrice','rowSheerFab','rowSheerLaborCost','rowSheerSub','rowOuterBasePanels','rowOuterPanels','rowOuterYards','rowOuterPrice','rowOuterFab','rowOuterLaborCost','rowOuterSub','ftBasePanels','ftPanels','ftYards','ftFab','ftLabor','ftGrand'].forEach(i=>{{ const n=$(i); if(n) n.textContent='–'; }});}};
+  if(!isFinite(w)||!isFinite(h)) {{ reset(); return; }}
+
+  const inBand104=(h<=104);
+  const effFinish = (finishMode==='pl')?'Pleated':finishSel;
+
+  const basePanels = Math.max(2, Math.ceil(w / (effFinish==='Pleated' ? 15 : 18)));
+  const laborBase = (effFinish==='Pleated'?130:120);
+  let laborMult=1; if(h>200) laborMult=3; else if(h>150) laborMult=2; updateChips(h, laborMult);
+
+  let panels=0, yards=0;
+  if(inBand104){
+    $('rangeNote').textContent = (finishMode==='pl'?'Pleated (Auto 0–104″)':'S‑Fold/Ring (Auto 0–104″)');
+    const thr=(effFinish==='S-Fold'?105:(effFinish==='Pleated'?100:103));
+    if(h<=thr){{ panels=basePanels; yards=Math.ceil((panels*1.75)/0.25)*0.25; }}
+    else{{ panels=Math.max(2, Math.ceil(basePanels/2)); const add=(effFinish==='Pleated'?15:12); const hf=Math.ceil((((h+add)/36))*4)/4; yards=panels*hf; }}
+  } else {
+    $('rangeNote').textContent = (finishMode==='pl'?'Pleated (Auto Above 104″)':'S‑Fold/Ring (Auto Above 104″)');
+    panels=Math.ceil(basePanels/2); if(panels<2) panels=2; const cuts=panels; const add=(effFinish==='Pleated'?15:12);
+    const rawY=((h+add)/36)*cuts; yards=Math.ceil(rawY/0.25)*0.25;
+  }
+
+  const useIn=$('codeInner').value && pIn>0, useOut=$('codeOuter').value && pOut>0;
+  const inP=useIn?panels:0, outP=useOut?panels:0;
+  const inY=useIn?yards:0, outY=useOut?yards:0;
+
+  const laborPerPanel = laborBase * laborMult;
+  const inLabor=(useIn?basePanels:0)*laborPerPanel, outLabor=(useOut?basePanels:0)*laborPerPanel;
+  const inFab=inY*pIn, outFab=outY*pOut;
+  const inSub=inLabor+inFab, outSub=outLabor+outFab;
+
+  const tBase=(useIn?basePanels:0)+(useOut?basePanels:0);
+  const tP=inP+outP, tY=inY+outY, tF=inFab+outFab, tL=inLabor+outLabor;
+
+  $('rowSheerBasePanels').textContent=useIn?basePanels:0; $('rowSheerPanels').textContent=inP; $('rowSheerYards').textContent=(inY||0)+' yd'; $('rowSheerPrice').textContent=priceFmt(pIn); $('rowSheerFab').textContent=peso(inFab); $('rowSheerLaborCost').textContent=peso(inLabor); $('rowSheerSub').textContent=peso(inSub);
+  $('rowOuterBasePanels').textContent=useOut?basePanels:0; $('rowOuterPanels').textContent=outP; $('rowOuterYards').textContent=(outY||0)+' yd'; $('rowOuterPrice').textContent=priceFmt(pOut); $('rowOuterFab').textContent=peso(outFab); $('rowOuterLaborCost').textContent=peso(outLabor); $('rowOuterSub').textContent=peso(outSub);
+
+  $('ftBasePanels').textContent=tBase; $('ftPanels').textContent=tP; $('ftYards').textContent=tY+' yd'; $('ftFab').textContent=peso(tF); $('ftLabor').textContent=peso(tL);
+  let hwTotal=0; const cardSF=$('cardHardwareSF'), cardRG=$('cardHardwareRG');
+  if(finishMode==='sr'){ if(effFinish==='S-Fold'){ const sI=sAdd(inP,useIn), sO=sAdd(outP,useOut); cardSF.classList.remove('hide'); cardRG.classList.add('hide');
+      $('hwInnerTape').textContent=peso0(sI.t); $('hwInnerRunners').textContent=peso0(sI.r); $('hwInnerClip').textContent=peso0(sI.c); $('hwInnerCap').textContent=peso0(sI.e); $('hwInnerTrack').textContent=peso0(sI.tr); $('hwInnerBracket').textContent=peso0(sI.b); $('hwInnerHanger').textContent=peso0(sI.h); $('hwInnerInstall').textContent=peso0(sI.i); $('hwInnerSub').textContent=peso0(sI.s);
+      $('hwOuterTape').textContent=peso0(sO.t); $('hwOuterRunners').textContent=peso0(sO.r); $('hwOuterClip').textContent=peso0(sO.c); $('hwOuterCap').textContent=peso0(sO.e); $('hwOuterTrack').textContent=peso0(sO.tr); $('hwOuterBracket').textContent=peso0(sO.b); $('hwOuterHanger').textContent=peso0(sO.h); $('hwOuterInstall').textContent=peso0(sO.i); $('hwOuterSub').textContent=peso0(sO.s); hwTotal=sI.s+sO.s; }
+    else if(effFinish==='Ring'){ const rI=rAdd(inP,useIn,w), rO=rAdd(outP,useOut,w); cardRG.classList.remove('hide'); cardSF.classList.add('hide');
+      $('rgInnerGrommet').textContent=peso0(rI.g); $('rgInnerBracket').textContent=peso0(rI.b); $('rgInnerHanger').textContent=peso0(rI.h); $('rgInnerEndPole').textContent=peso0(rI.e); $('rgInnerRod').textContent=peso0(rI.rod); $('rgInnerInstall').textContent=peso0(rI.i); $('rgInnerSub').textContent=peso0(rI.s);
+      $('rgOuterGrommet').textContent=peso0(rO.g); $('rgOuterBracket').textContent=peso0(rO.b); $('rgOuterHanger').textContent=peso0(rO.h); $('rgOuterEndPole').textContent=peso0(rO.e); $('rgOuterRod').textContent=peso0(rO.rod); $('rgOuterInstall').textContent=peso0(rO.i); $('rgOuterSub').textContent=peso0(rO.s); hwTotal=rI.s+rO.s; }
+    else {{ cardSF.classList.add('hide'); cardRG.classList.add('hide'); }} } else {{ cardSF.classList.add('hide'); cardRG.classList.add('hide'); }}
+  $('ftGrand').textContent=peso(tF+tL+hwTotal);
+}
+
+function init(){
+  fill($('codeInner'), SHEER); fill($('codeOuter'), OUTER);
+  if($('codeInner').options.length>1){{ $('codeInner').selectedIndex=1; $('priceInner').value=$('codeInner').selectedOptions[0].dataset.price; }}
+  if($('codeOuter').options.length>1){{ $('codeOuter').selectedIndex=1; $('priceOuter').value=$('codeOuter').selectedOptions[0].dataset.price; }}
+  setMode('sr'); calc();
+  $('btnRecalc').addEventListener('click', calc);
+  $('btnReset').addEventListener('click', ()=>{{ $('widthVal').value=110; $('heightVal').value=104; $('widthUnit').value='in'; $('heightUnit').value='in'; $('finishType').value='S-Fold'; setMode('sr'); calc(); }});
+}
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
